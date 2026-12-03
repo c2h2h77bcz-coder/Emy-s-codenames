@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emy’s Codenames</title>
+  <style>
+    :root {
+      --bg: #0f1320;
+      --card: #181f33;
+      --card-2: #222b45;
+      --text: #f5f7ff;
+      --muted: #9aa5c4;
+      --red: #e11d48;
+      --blue: #2563eb;
+      --neutral: #d6b370;
+      --assassin: #111318;
+      --accent: #f59e0b;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1b2440, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: rgba(24, 31, 51, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero {
+      text-align: center;
+      padding: 24px 16px;
+    }
+
+    .logo-badge {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f59e0b, #e11d48);
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    .tagline {
+      color: var(--muted);
+      margin: 0 0 20px;
+      font-size: 1.05rem;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    input, select, button {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      font-size: 0.98rem;
+      color: var(--text);
+      background: var(--card-2);
+    }
+
+    input::placeholder {
+      color: var(--muted);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #111;
+      border: none;
+    }
+
+    .btn-red {
+      background: var(--red);
+      border: none;
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      border: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .cat-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 14px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .cat-btn.active {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--text);
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .players-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .team-box {
+      background: var(--card-2);
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .team-box.red {
+      border-top: 4px solid var(--red);
+    }
+
+    .team-box.blue {
+      border-top: 4px solid var(--blue);
+    }
+
+    .player-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 7px 10px;
+      border-radius: 10px;
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+
+    .scoreboard {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .score-red {
+      color: #fb7185;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .score-blue {
+      color: #60a5fa;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .turn-banner {
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin: 12px 0;
+      font-weight: 800;
+      background: var(--card-2);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .board {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+    }
+
+    .word-card {
+      min-height: 76px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      cursor: pointer;
+      user-select: none;
+      border: 3px solid transparent;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .word-card.selected {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .word-card.spymaster-red {
+      box-shadow: inset 0 0 0 3px var(--red);
+    }
+
+    .word-card.spymaster-blue {
+      box-shadow: inset 0 0 0 3px var(--blue);
+    }
+
+    .word-card.spymaster-neutral {
+      box-shadow: inset 0 0 0 3px var(--neutral);
+    }
+
+    .word-card.spymaster-assassin {
+      box-shadow: inset 0 0 0 3px var(--assassin);
+    }
+
+    .word-card.revealed.red {
+      background: var(--red);
+      color: #fff;
+      opacity: 0.85;
+    }
+
+    .word-card.revealed.blue {
+      background: var(--blue);
+      color: #fff;
+      opacity: 0.85;
+    }
+
+    .word-card.revealed.neutral {
+      background: var(--neutral);
+      color: #111;
+      opacity: 0.85;
+    }
+
+    .word-card.revealed.assassin {
+      background: var(--assassin);
+      color: #fff;
+    }
+
+    .hint-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .hint-display {
+      margin-top: 10px;
+      font-size: 1rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- الشاشة الرئيسية -->
+    <section id="homeScreen" class="panel hero">
+      <div class="logo-badge">🕵️‍♀️</div>
+      <h1>Emy’s Codenames</h1>
+      <p class="tagline">كونوا فريقين، احذروا الدواكن ✨</p>
+
+      <div class="row" style="margin-bottom: 14px;">
+        <input id="playerNameInput" type="text" placeholder="اكتبي اسمك هنا" maxlength="18" />
+        <button class="btn-primary" onclick="createRoom()">إنشاء غرفة جديدة</button>
+      </div>
+
+      <div class="row">
+        <input id="joinCodeInput" type="text" placeholder="رمز الغرفة (مثال: A1B2)" maxlength="6" style="width: 170px; text-transform: uppercase;" />
+        <button class="btn-ghost" onclick="joinRoom()">دخول غرفة</button>
+      </div>
+    </section>
+
+    <!-- شاشة اللوبي -->
+    <section id="lobbyScreen" class="panel hidden">
+      <div class="scoreboard">
+        <div>
+          <h2 style="margin: 0;">غرفة: <span id="roomCodeLabel" style="color: var(--accent);"></span></h2>
+          <small style="color: var(--muted);">انسخي الرمز وأرسليه لصاحباتك</small>
+        </div>
+        <div class="row">
+          <button class="btn-ghost" onclick="copyRoomCode()">نسخ الرمز</button>
+          <button class="btn-ghost" onclick="leaveRoom()">خروج</button>
+        </div>
+      </div>
+
+      <hr style="border-color: var(--border); margin: 16px 0;" />
+
+      <div>
+        <strong>اختاري الفئات (تقدرين تحددين أكثر من فئة):</strong>
+        <div id="categoriesContainer" class="categories-grid"></div>
+        <div class="row" style="justify-content: flex-start;">
+          <button class="btn-ghost" onclick="selectAllCategories()">تحديد الكل</button>
+        </div>
+      </div>
+
+      <div class="players-grid">
+        <div class="team-box red">
+          <div class="row" style="justify-content: space-between;">
+            <strong style="color: #fb7185;">الفريق الأحمر</strong>
+            <div class="row">
+              <button class="btn-red" style="padding: 6px 10px; font-size: 0.8rem;" onclick="switchTeam('red', 'operative')">عميل</button>
+              <button class="btn-red" style="padding: 6px 10px; font-size: 0.8rem;" onclick="switchTeam('red', 'spymaster')">رئيس جاسوسية</button>
+            </div>
+          </div>
+          <div id="redTeamList"></div>
+        </div>
+
+        <div class="team-box blue">
+          <div class="row" style="justify-content: space-between;">
+            <strong style="color: #60a5fa;">الفريق الأزرق</strong>
+            <div class="row">
+              <button class="btn-blue" style="padding: 6px 10px; font-size: 0.8rem;" onclick="switchTeam('blue', 'operative')">عميل</button>
+              <button class="btn-blue" style="padding: 6px 10px; font-size: 0.8rem;" onclick="switchTeam('blue', 'spymaster')">رئيس جاسوسية</button>
+            </div>
+          </div>
+          <div id="blueTeamList"></div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 18px;">
+        <button class="btn-primary" style="padding: 13px 28px;" onclick="startGame()">بدء الجولة</button>
+      </div>
+    </section>
+
+    <!-- شاشة اللعب -->
+    <section id="gameScreen" class="panel hidden">
+      <div class="scoreboard">
+        <div>
+          <span class="score-red">الأحمر: <span id="redLeft">0</span></span> |
+          <span class="score-blue">الأزرق: <span id="blueLeft">0</span></span>
+        </div>
+        <div id="activeCatsLabel" style="color: var(--muted); font-size: 0.9rem;"></div>
+        <div class="row">
+          <button class="btn-ghost" onclick="toggleSpymasterView()">إظهار/إخفاء الخريطة</button>
+          <button class="btn-primary" onclick="startGame()">جولة جديدة</button>
+          <button class="btn-ghost" onclick="backToLobby()">اللوبي</button>
+        </div>
+      </div>
+
+      <div id="turnBanner" class="turn-banner"></div>
+
+      <div id="board" class="board"></div>
+
+      <div class="hint-bar">
+        <input id="hintWordInput" type="text" placeholder="تلميح (كلمة واحدة)" style="flex: 1; min-width: 150px;" />
+        <input id="hintCountInput" type="number" min="0" max="9" value="2" style="width: 75px;" />
+        <button class="btn-primary" onclick="sendHint()">إرسال التلميح</button>
+        <button class="btn-ghost" onclick="revealSelectedCard()">كشف البطاقة المحددة</button>
+        <button class="btn-ghost" onclick="endTurn()">إنهاء الدور</button>
+      </div>
+
+      <div id="hintDisplay" class="hint-display"></div>
+    </section>
+  </div>
+
+  <script>
+    const WORD_BANKS = {
+      general: {
+        name: "🌍 عامة",
+        words: [
+          "ظل", "مفتاح", "قمر", "جسر", "سر", "بوصلة", "مرآة", "برج", "ساعة", "شعلة",
+          "قلعة", "موجة", "خيط", "قفل", "صحراء", "غابة", "سحابة", "نجم", "سفينة", "تاج",
+          "صوت", "بصمة", "فخ", "طريق", "شباك", "نفق", "رماد", "شعاع", "خريطة", "لغز"
+        ]
+      },
+      players: {
+        name: "⚽ لاعبين وأندية",
+        words: [
+          "سالم الدوسري", "ميسي", "رونالدو", "صلاح", "بنزيما", "نيمار", "الهلال", "النصر",
+          "الاتحاد", "الأهلي", "ريال مدريد", "برشلونة", "مبابي", "هالاند", "بلينغهام",
+          "فهد المولد", "ياسر الشهراني", "دي بروين", "مودريتش", "مانشستر سيتي", "ليفربول", "بايرن"
+        ]
+      },
+      animals: {
+        name: "🦁 حيوانات",
+        words: [
+          "أسد", "ذئب", "نمر", "فهد", "ثعلب", "جمل", "حصان", "صقر", "بومة", "دلفين",
+          "قرش", "أخطبوط", "تمساح", "غزال", "زرافة", "فيل", "بطريق", "باندا", "كنغر", "حرباء",
+          "فراشة", "نحلة", "عقرب", "طاووس"
+        ]
+      },
+      food: {
+        name: "🍔 أكلات ومشروبات",
+        words: [
+          "كبسة", "مندي", "مقلوبة", "شاورما", "برجر", "بيتزا", "باستا", "سوشي", "قهوة سعودية",
+          "شاي كرك", "ماتشا", "آيس كريم", "كنافة", "حنيني", "جريش", "سمبوسة", "فلافل", "تمر",
+          "عصير ليمون", "موهيتو", "دونات", "كوكيز"
+        ]
+      },
+      hijazi: {
+        name: "🌴 سعودي وحجازي",
+        words: [
+          "كشتة", "بلوت", "دلة", "ساهر", "البلد", "الكورنيش", "فكة", "زحمة", "طقطقة", "مروق",
+          "هواجيس", "عزبة", "مخيم", "مشوار", "سوالف", "شبة نار", "سمن", "عسل", "مبخر", "مسبحة"
+        ]
+      }
+    };
+
+    const state = {
+      roomCode: "",
+      me: { name: "لاعبة", team: "red", role: "operative" },
+      selectedCategories: ["general", "players", "animals", "food", "hijazi"],
+      players: [],
+      cards: [],
+      selectedIndex: null,
+      currentTurn: "red",
+      spymasterPreview: false,
+      lastHint: ""
+    };
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function generateCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+
+    function createRoom() {
+      const name = $("playerNameInput").value.trim() || "لاعبة 1";
+      state.roomCode = generateCode();
+      state.me = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), name, team: "red", role: "spymaster" };
+      state.players = [{ ...state.me }];
+      openLobby();
+    }
+
+    function joinRoom() {
+      const name = $("playerNameInput").value.trim() || "لاعبة";
+      const code = ($("joinCodeInput").value.trim() || generateCode()).toUpperCase();
+      state.roomCode = code;
+      state.me = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), name, team: "blue", role: "operative" };
+      state.players = [{ ...state.me }];
+      openLobby();
+    }
+
+    function openLobby() {
+      $("homeScreen").classList.add("hidden");
+      $("gameScreen").classList.add("hidden");
+      $("lobbyScreen").classList.remove("hidden");
+      $("roomCodeLabel").textContent = state.roomCode;
+      renderCategories();
+      renderPlayers();
+    }
+
+    function copyRoomCode() {
+      navigator.clipboard?.writeText(state.roomCode);
+      alert("تم نسخ رمز الغرفة: " + state.roomCode);
+    }
+
+    function leaveRoom() {
+      $("lobbyScreen").classList.add("hidden");
+      $("gameScreen").classList.add("hidden");
+      $("homeScreen").classList.remove("hidden");
+    }
+
+    function renderCategories() {
+      const container = $("categoriesContainer");
+      container.innerHTML = "";
+      Object.entries(WORD_BANKS).forEach(([key, bank]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-btn" + (state.selectedCategories.includes(key) ? " active" : "");
+        btn.textContent = bank.name;
+        btn.onclick = () => {
+          if (state.selectedCategories.includes(key)) {
+            if (state.selectedCategories.length > 1) {
+              state.selectedCategories = state.selectedCategories.filter((c) => c !== key);
+            }
+          } else {
+            state.selectedCategories.push(key);
+          }
+          renderCategories();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function selectAllCategories() {
+      state.selectedCategories = Object.keys(WORD_BANKS);
+      renderCategories();
+    }
+
+    function switchTeam(team, role) {
+      state.me.team = team;
+      state.me.role = role;
+      const existing = state.players.find((p) => p.id === state.me.id);
+      if (existing) {
+        existing.team = team;
+        existing.role = role;
+      } else {
+        state.players.push({ ...state.me });
+      }
+      renderPlayers();
+    }
+
+    function renderPlayers() {
+      const redList = $("redTeamList");
+      const blueList = $("blueTeamList");
+      redList.innerHTML = "";
+      blueList.innerHTML = "";
+
+      state.players.forEach((p) => {
+        const div = document.createElement("div");
+        div.className = "player-pill";
+        div.innerHTML = `<span>${p.name}</span><small style="color: var(--muted);">${p.role === "spymaster" ? "رئيس جاسوسية" : "عميل"}</small>`;
+        if (p.team === "red") redList.appendChild(div);
+        else blueList.appendChild(div);
+      });
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame() {
+      let pool = [];
+      state.selectedCategories.forEach((key) => {
+        if (WORD_BANKS[key]) pool = pool.concat(WORD_BANKS[key].words);
+      });
+      pool = Array.from(new Set(pool));
+      if (pool.length < 25) pool = Object.values(WORD_BANKS).flatMap((b) => b.words);
+
+      const chosen = shuffle(pool).slice(0, 25);
+      const firstTeam = Math.random() < 0.5 ? "red" : "blue";
+      const secondTeam = firstTeam === "red" ? "blue" : "red";
+
+      const types = shuffle([
+        ...Array(9).fill(firstTeam),
+        ...Array(8).fill(secondTeam),
+        ...Array(7).fill("neutral"),
+        "assassin"
+      ]);
+
+      state.cards = chosen.map((word, idx) => ({
+        word,
+        type: types[idx],
+        revealed: false
+      }));
+
+      state.selectedIndex = null;
+      state.currentTurn = firstTeam;
+      state.lastHint = "";
+      state.spymasterPreview = state.me.role === "spymaster";
+
+      $("lobbyScreen").classList.add("hidden");
+      $("gameScreen").classList.remove("hidden");
+      renderBoard();
+    }
+
+    function backToLobby() {
+      $("gameScreen").classList.add("hidden");
+      $("lobbyScreen").classList.remove("hidden");
+    }
+
+    function toggleSpymasterView() {
+      state.spymasterPreview = !state.spymasterPreview;
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const redLeft = state.cards.filter((c) => c.type === "red" && !c.revealed).length;
+      const blueLeft = state.cards.filter((c) => c.type === "blue" && !c.revealed).length;
+
+      $("redLeft").textContent = redLeft;
+      $("blueLeft").textContent = blueLeft;
+      $("activeCatsLabel").textContent =
+        "الفئات: " + state.selectedCategories.map((k) => WORD_BANKS[k]?.name || k).join(" • ");
+
+      const banner = $("turnBanner");
+      banner.textContent =
+        state.currentTurn === "red"
+          ? "🔴 دور الفريق الأحمر"
+          : "🔵 دور الفريق الأزرق";
+      banner.style.color = state.currentTurn === "red" ? "#fb7185" : "#60a5fa";
+
+      $("hintDisplay").textContent = state.lastHint ? "آخر تلميح: " + state.lastHint : "";
+
+      const board = $("board");
+      board.innerHTML = "";
+
+      state.cards.forEach((card, idx) => {
+        const div = document.createElement("div");
+        div.className = "word-card";
+        if (state.selectedIndex === idx && !card.revealed) div.classList.add("selected");
+        if (card.revealed) {
+          div.classList.add("revealed", card.type);
+        } else if (state.spymasterPreview) {
+          div.classList.add("spymaster-" + card.type);
+        }
+        div.textContent = card.word;
+        div.onclick = () => {
+          if (card.revealed) return;
+          if (state.selectedIndex === idx) {
+            revealCard(idx);
+          } else {
+            state.selectedIndex = idx;
+            renderBoard();
+          }
+        };
+        board.appendChild(div);
+      });
+    }
+
+    function revealCard(idx) {
+      const card = state.cards[idx];
+      if (!card || card.revealed) return;
+      card.revealed = true;
+      state.selectedIndex = null;
+
+      if (card.type === "assassin") {
+        renderBoard();
+        alert("💀 انكشف الدكن! خسارة فورية للفريق اللي كشفه.");
+        return;
+      }
+
+      if (card.type !== state.currentTurn) {
+        state.currentTurn = state.currentTurn === "red" ? "blue" : "red";
+      }
+
+      renderBoard();
+
+      const redLeft = state.cards.filter((c) => c.type === "red" && !c.revealed).length;
+      const blueLeft = state.cards.filter((c) => c.type === "blue" && !c.revealed).length;
+      if (redLeft === 0) alert("🎉 مبروك! الفريق الأحمر فاز بالجولة.");
+      else if (blueLeft === 0) alert("🎉 مبروك! الفريق الأزرق فاز بالجولة.");
+    }
+
+    function revealSelectedCard() {
+      if (state.selectedIndex !== null) revealCard(state.selectedIndex);
+    }
+
+    function sendHint() {
+      const word = $("hintWordInput").value.trim();
+      const count = $("hintCountInput").value;
+      if (!word) return;
+      const teamName = state.currentTurn === "red" ? "الأحمر" : "الأزرق";
+      state.lastHint = `فريق ${teamName}: "${word}" (${count})`;
+      $("hintWordInput").value = "";
+      renderBoard();
+    }
+
+    function endTurn() {
+      state.currentTurn = state.currentTurn === "red" ? "blue" : "red";
+      state.selectedIndex = null;
+      renderBoard();
+    }
+  </script>
+</body>
+</html>
